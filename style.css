@@ -1,29 +1,33 @@
 @font-face {
     font-family: "SeoulAlrim";
-    src: url("fonts/SeoulAlrimTTF-Medium.ttf") format("opentype");
+    src: url("fonts/SeoulAlrimTTF-Medium.ttf") format("truetype");
     font-weight: 500;
     font-style: normal;
+    font-display: swap;
 }
 
 @font-face {
     font-family: "SeoulAlrim";
-    src: url("/fonts/SeoulAlrimTTF-Bold.ttf") format("opentype");
+    src: url("fonts/SeoulAlrimTTF-Bold.ttf") format("truetype");
     font-weight: 700;
     font-style: normal;
+    font-display: swap;
 }
 
 @font-face {
     font-family: "SeoulAlrim";
-    src: url("/fonts/SeoulAlrimTTF-ExtraBold.ttf") format("opentype");
+    src: url("fonts/SeoulAlrimTTF-ExtraBold.ttf") format("truetype");
     font-weight: 800;
     font-style: normal;
+    font-display: swap;
 }
 
 @font-face {
     font-family: "SeoulAlrim";
-    src: url("/fonts/SeoulAlrimTTF-Heavy.ttf") format("opentype");
+    src: url("fonts/SeoulAlrimTTF-Heavy.ttf") format("truetype");
     font-weight: 900;
     font-style: normal;
+    font-display: swap;
 }
 
 :root {
