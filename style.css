@@ -1,0 +1,787 @@
+@font-face {
+    font-family: "SeoulAlrim";
+    src: url("fonts/SeoulAlrimTTF-Medium.ttf") format("opentype");
+    font-weight: 500;
+    font-style: normal;
+}
+
+@font-face {
+    font-family: "SeoulAlrim";
+    src: url("/fonts/SeoulAlrimTTF-Bold.ttf") format("opentype");
+    font-weight: 700;
+    font-style: normal;
+}
+
+@font-face {
+    font-family: "SeoulAlrim";
+    src: url("/fonts/SeoulAlrimTTF-ExtraBold.ttf") format("opentype");
+    font-weight: 800;
+    font-style: normal;
+}
+
+@font-face {
+    font-family: "SeoulAlrim";
+    src: url("/fonts/SeoulAlrimTTF-Heavy.ttf") format("opentype");
+    font-weight: 900;
+    font-style: normal;
+}
+
+:root {
+    --font-title: "SeoulAlrim", serif;
+    --font-body: "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif;
+
+    /* 겨울 화이트 + 은은한 블루/핑크 포인트 */
+    --pink-accent: #e082a0;
+    --pink-deep: #c96285;
+    --pink-soft: rgba(247, 219, 229, 0.85);
+    --text-main: #332e35;
+    --text-sub: #6b616c;
+    --glass-bg: rgba(255, 255, 255, 0.72);
+    --glass-border: rgba(255, 255, 255, 0.92);
+    --shadow-soft: 0 14px 36px rgba(96, 108, 138, 0.14);
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+    font-family: "SeoulAlrim";
+}
+
+html,
+body {
+    min-height: 100%;
+    font-family: var(--font-body);
+    color: var(--text-main);
+    background: linear-gradient(180deg, #dbe6f6 0%, #eef2f9 38%, #f8eef4 72%, #fceef3 100%);
+    overflow-x: hidden;
+}
+
+body.is-locked {
+    overflow: hidden;
+    height: 100vh;
+}
+
+/* 입체적인 겨울 뒷배경 (빛망울 + 오로라 + 설산) */
+.winter-bg {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+.aurora {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(55px);
+    opacity: 0.65;
+}
+
+.aurora-1 {
+    width: 340px;
+    height: 340px;
+    top: -80px;
+    left: -70px;
+    background: radial-gradient(circle, #c8dcf7 0%, transparent 70%);
+}
+
+.aurora-2 {
+    width: 320px;
+    height: 320px;
+    top: 28%;
+    right: -90px;
+    background: radial-gradient(circle, #f6d1e0 0%, transparent 70%);
+}
+
+.bokeh {
+    position: absolute;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255, 255, 255, 0.85) 0%, rgba(255, 255, 255, 0) 70%);
+}
+
+.bokeh-1 {
+    width: 110px;
+    height: 110px;
+    top: 14%;
+    left: 10%;
+    opacity: 0.7;
+}
+.bokeh-2 {
+    width: 70px;
+    height: 70px;
+    top: 24%;
+    right: 16%;
+    opacity: 0.55;
+}
+.bokeh-3 {
+    width: 130px;
+    height: 130px;
+    bottom: 26%;
+    left: -20px;
+    opacity: 0.5;
+}
+.bokeh-4 {
+    width: 90px;
+    height: 90px;
+    bottom: 18%;
+    right: 10%;
+    opacity: 0.6;
+}
+
+.mountains {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 220px;
+}
+
+.mountain {
+    position: absolute;
+    left: -10%;
+    right: -10%;
+    bottom: 0;
+}
+
+.mountain-back {
+    height: 180px;
+    background: linear-gradient(
+        180deg,
+        rgba(220, 229, 244, 0.85) 0%,
+        rgba(244, 246, 252, 0.9) 100%
+    );
+    clip-path: polygon(0 68%, 22% 30%, 44% 58%, 68% 18%, 88% 52%, 100% 35%, 100% 100%, 0 100%);
+}
+
+.mountain-front {
+    height: 130px;
+    background: linear-gradient(
+        180deg,
+        rgba(255, 255, 255, 0.92) 0%,
+        rgba(255, 246, 250, 0.98) 100%
+    );
+    clip-path: polygon(0 54%, 18% 24%, 40% 62%, 62% 28%, 82% 60%, 100% 20%, 100% 100%, 0 100%);
+}
+
+#snow-canvas,
+#confetti-canvas {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+}
+
+#snow-canvas {
+    z-index: 1;
+}
+#confetti-canvas {
+    z-index: 60;
+}
+
+/* 1. 입장 전 퀴즈 오버레이 */
+.gate-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    display: grid;
+    place-items: center;
+    padding: 24px;
+    background: linear-gradient(
+        180deg,
+        rgba(219, 230, 246, 0.88) 0%,
+        rgba(252, 238, 243, 0.92) 100%
+    );
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    transition:
+        opacity 0.5s ease,
+        visibility 0.5s ease;
+}
+
+.gate-overlay.is-hidden {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+}
+
+.gate-card {
+    width: 100%;
+    max-width: 360px;
+    background: rgba(255, 255, 255, 0.9);
+    border: 1px solid #ffffff;
+    border-radius: 26px;
+    padding: 34px 24px;
+    text-align: center;
+    box-shadow: 0 20px 44px rgba(105, 114, 145, 0.18);
+}
+
+.gate-title {
+    font-family: var(--font-title);
+    font-size: 25px;
+    line-height: 1.45;
+    color: var(--text-main);
+    margin-bottom: 14px;
+}
+
+.gate-question {
+    font-size: 14px;
+    color: var(--text-sub);
+    margin-bottom: 20px;
+}
+
+.gate-form {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.gate-input {
+    width: 100%;
+    border: 1.5px solid #e6d8e0;
+    border-radius: 14px;
+    padding: 13px 14px;
+    font-family: var(--font-body);
+    font-size: 15px;
+    text-align: center;
+    color: var(--text-main);
+    background: #ffffff;
+    outline: none;
+    transition: border-color 0.2s ease;
+}
+
+.gate-input:focus {
+    border-color: var(--pink-accent);
+}
+
+.gate-btn {
+    border: none;
+    border-radius: 14px;
+    padding: 13px 18px;
+    background: linear-gradient(135deg, #eca0b8 0%, #cf6d8f 100%);
+    color: #ffffff;
+    font-family: var(--font-body);
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 10px 20px rgba(207, 109, 143, 0.28);
+}
+
+.gate-error {
+    min-height: 18px;
+    margin-top: 12px;
+    font-size: 12px;
+    color: var(--pink-deep);
+}
+
+.shake {
+    animation: shake 0.35s ease;
+}
+
+@keyframes shake {
+    0%,
+    100% {
+        transform: translateX(0);
+    }
+    25% {
+        transform: translateX(-6px);
+    }
+    75% {
+        transform: translateX(6px);
+    }
+}
+
+/* 2. 메인 레이아웃 */
+.app-shell {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    max-width: 430px;
+    margin: 0 auto;
+    padding: 64px 20px 80px;
+    display: flex;
+    flex-direction: column;
+    gap: 64px;
+}
+
+.glass {
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    box-shadow: var(--shadow-soft);
+}
+
+/* 블럭별 순차 스크롤 애니메이션 */
+.reveal-block {
+    opacity: 0;
+    transform: translateY(28px);
+    transition:
+        opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.reveal-block.is-visible {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+/* 오프닝 & 카운터 */
+.hero {
+    text-align: center;
+}
+
+.hero-title {
+    font-family: var(--font-title);
+    font-size: 31px;
+    font-weight: 700;
+    line-height: 1.44;
+    margin-bottom: 10px;
+}
+
+.accent-text {
+    color: var(--pink-deep);
+}
+
+.hero-sub {
+    font-size: 14px;
+    color: var(--text-sub);
+    margin-bottom: 26px;
+}
+
+.counter-card {
+    border-radius: 26px;
+    padding: 28px 20px;
+}
+
+.counter-label {
+    font-size: 12px;
+    color: var(--text-sub);
+    margin-bottom: 6px;
+}
+
+.counter-days {
+    font-size: 56px;
+    font-weight: 700;
+    line-height: 1.05;
+    color: var(--text-main);
+    font-variant-numeric: tabular-nums;
+}
+
+.counter-days small {
+    font-size: 20px;
+    margin-left: 4px;
+    color: var(--text-sub);
+}
+
+.dday-pill {
+    display: inline-block;
+    margin: 12px 0 20px;
+    padding: 5px 14px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--pink-deep);
+    background: var(--pink-soft);
+}
+
+.counter-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+}
+
+.time-box {
+    background: rgba(255, 255, 255, 0.88);
+    border-radius: 16px;
+    padding: 12px 6px;
+}
+
+.time-box span {
+    display: block;
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--text-main);
+    font-variant-numeric: tabular-nums;
+}
+
+.time-box label {
+    display: block;
+    font-size: 11px;
+    color: var(--text-sub);
+    margin-top: 2px;
+}
+
+/* 타임라인 */
+.section-header {
+    text-align: center;
+    margin-bottom: 22px;
+}
+
+.section-title {
+    font-family: var(--font-title);
+    font-size: 23px;
+    color: var(--text-main);
+    margin-bottom: 6px;
+}
+
+.section-hint {
+    font-size: 13px;
+    color: var(--text-sub);
+}
+
+.timeline-list {
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
+}
+
+.memory-card {
+    border-radius: 26px;
+    padding: 20px 18px 22px;
+}
+
+.memory-meta {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 16px;
+}
+
+.date-chip {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    color: var(--pink-deep);
+    background: var(--pink-soft);
+    padding: 4px 10px;
+    border-radius: 999px;
+}
+
+.memory-title {
+    font-family: var(--font-title);
+    font-size: 18px;
+    color: var(--text-main);
+}
+
+/* V자 두 장 사진 꽂이 */
+.v-gallery {
+    position: relative;
+    height: 220px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin-bottom: 16px;
+}
+
+.photo-card {
+    position: absolute;
+    width: 54%;
+    aspect-ratio: 3 / 4;
+    max-height: 195px;
+    padding: 8px 8px 22px;
+    border: 1px solid #f0e6ea;
+    border-radius: 6px;
+    background: #ffffff;
+    box-shadow: 0 12px 24px rgba(82, 72, 92, 0.16);
+    cursor: pointer;
+    overflow: hidden;
+    transition:
+        transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+        box-shadow 0.28s ease;
+}
+
+.photo-card.left {
+    left: 4%;
+    top: 12px;
+    transform: rotate(-8deg);
+    z-index: 1;
+}
+
+.photo-card.right {
+    right: 4%;
+    top: 18px;
+    transform: rotate(8deg);
+    z-index: 2;
+}
+
+.photo-card:hover,
+.photo-card:active {
+    z-index: 5;
+    transform: translateY(-6px) scale(1.04) rotate(0deg);
+    box-shadow: 0 18px 34px rgba(82, 72, 92, 0.24);
+}
+
+.photo-card img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 3px;
+    display: block;
+    /* 사진이 내려받아지기 전에도 액자 안에 차분한 플레이스홀더를 표시 */
+    background: linear-gradient(135deg, #f4eef1 0%, #e9e3eb 48%, #f7edf1 100%);
+}
+
+.photo-placeholder {
+    width: 100%;
+    height: 100%;
+    border-radius: 3px;
+    background: #f5f1f4;
+    border: 1.5px dashed #d8c4cc;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    color: var(--text-sub);
+    font-size: 12px;
+}
+
+.photo-placeholder.is-large {
+    width: 280px;
+    height: 360px;
+    font-size: 15px;
+    background: #ffffff;
+}
+
+.photo-icon {
+    font-size: 20px;
+    color: var(--pink-accent);
+    line-height: 1;
+}
+
+.photo-placeholder small {
+    font-size: 10px;
+    opacity: 0.72;
+}
+
+.memory-desc {
+    font-size: 14px;
+    line-height: 1.65;
+    color: var(--text-sub);
+    text-align: center;
+}
+
+/* 입체 러브레터 봉투 */
+.envelope-stage {
+    position: relative;
+    width: 100%;
+    height: 228px;
+    margin-top: 24px;
+    cursor: pointer;
+    perspective: 1100px;
+    transition: height 0.5s ease;
+}
+
+.envelope-stage.is-open {
+    height: 410px;
+}
+
+.envelope-back {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 215px;
+    border-radius: 14px;
+    background: linear-gradient(180deg, #ebd6de 0%, #f5e5ec 100%);
+    box-shadow: 0 18px 36px rgba(96, 86, 110, 0.2);
+    z-index: 1;
+}
+
+/* 줄노트 편지지 */
+.letter-paper {
+    position: absolute;
+    left: 14px;
+    right: 14px;
+    bottom: 14px;
+    height: 196px;
+    background: #fffefc;
+    background-image: repeating-linear-gradient(
+        to bottom,
+        transparent,
+        transparent 29px,
+        #f1e6ea 30px
+    );
+    border: 1px solid #f0e3e8;
+    border-radius: 10px;
+    box-shadow: 0 6px 18px rgba(96, 86, 110, 0.12);
+    z-index: 2;
+    overflow: hidden;
+    transition:
+        transform 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+        height 0.55s ease;
+}
+
+.envelope-stage.is-open .letter-paper {
+    height: 310px;
+    transform: translateY(-92px);
+    z-index: 5;
+    overflow-y: auto;
+}
+
+.letter-inner {
+    padding: 24px 20px 26px;
+}
+
+.letter-greeting {
+    font-family: var(--font-title);
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--pink-deep);
+    margin-bottom: 14px;
+}
+
+.letter-body {
+    font-family: var(--font-title);
+    font-size: 14.5px;
+    line-height: 2.05;
+    color: var(--text-main);
+    margin-bottom: 18px;
+}
+
+.letter-sign {
+    font-family: var(--font-title);
+    font-size: 14px;
+    text-align: right;
+    color: var(--text-sub);
+}
+
+/* 앞면 삼각 주머니 */
+.envelope-front {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 215px;
+    border-radius: 0 0 14px 14px;
+    background: linear-gradient(160deg, #fffafd 0%, #f4dfe7 100%);
+    clip-path: polygon(0 0, 50% 52%, 100% 0, 100% 100%, 0 100%);
+    z-index: 3;
+    filter: drop-shadow(0 -2px 6px rgba(130, 100, 115, 0.12));
+    pointer-events: none;
+}
+
+/* 윗덮개 (플랩) */
+.envelope-flap {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 13px;
+    height: 122px;
+    background: linear-gradient(180deg, #f5d8e3 0%, #e9c1d0 100%);
+    clip-path: polygon(0 0, 100% 0, 50% 100%);
+    transform-origin: top center;
+    transform: rotateX(0deg);
+    transition:
+        transform 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+        z-index 0.2s ease;
+    z-index: 4;
+    border-radius: 12px 12px 0 0;
+}
+
+.envelope-stage.is-open .envelope-flap {
+    transform: rotateX(180deg);
+    z-index: 1;
+}
+
+/* 왁스 실링 */
+.wax-seal {
+    position: absolute;
+    left: 50%;
+    top: 112px;
+    transform: translate(-50%, -50%);
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #e98fb0 0%, #c4567b 72%, #9e3d5f 100%);
+    box-shadow:
+        0 6px 14px rgba(158, 61, 95, 0.36),
+        inset 0 2px 4px rgba(255, 255, 255, 0.35);
+    display: grid;
+    place-items: center;
+    color: #fff5f8;
+    font-size: 18px;
+    z-index: 6;
+    transition:
+        opacity 0.3s ease,
+        transform 0.3s ease;
+}
+
+.envelope-stage.is-open .wax-seal {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.6);
+    pointer-events: none;
+}
+
+/* 피날레 버튼 */
+.finale {
+    text-align: center;
+}
+
+.celebrate-btn {
+    width: 100%;
+    border: none;
+    border-radius: 999px;
+    padding: 16px 24px;
+    background: linear-gradient(135deg, #eea3bb 0%, #cf6d8f 100%);
+    color: #ffffff;
+    font-family: var(--font-body);
+    font-size: 16px;
+    font-weight: 600;
+    box-shadow: 0 12px 24px rgba(207, 109, 143, 0.28);
+    cursor: pointer;
+    transition: transform 0.16s ease;
+}
+
+.celebrate-btn:active {
+    transform: scale(0.97);
+}
+
+/* 라이트박스 (사진 크게 보기) */
+.lightbox {
+    position: fixed;
+    inset: 0;
+    z-index: 70;
+    background: rgba(30, 26, 36, 0.78);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+}
+
+.lightbox.hidden {
+    display: none;
+}
+
+.lightbox-close {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    width: 40px;
+    height: 40px;
+    border: none;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.2);
+    color: #ffffff;
+    font-size: 26px;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.lightbox-content img {
+    max-width: 90vw;
+    max-height: 74vh;
+    border-radius: 14px;
+    box-shadow: 0 20px 44px rgba(0, 0, 0, 0.35);
+    display: block;
+}
+
+.lightbox-caption {
+    margin-top: 14px;
+    font-size: 14px;
+    color: #f8eef4;
+}

@@ -1,0 +1,538 @@
+<!doctype html>
+<html lang="ko">
+    <head>
+        <meta charset="UTF-8" />
+        <meta
+            name="viewport"
+            content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
+        />
+        <title>26.09.22~</title>
+
+        <link
+            rel="icon"
+            type="image/svg+xml"
+            href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath fill='%23f4a6c1' d='M32 56C32 56 8 40.8 8 22.5C8 14.5 14.3 8.5 22 8.5C26.7 8.5 30.2 10.9 32 14.4C33.8 10.9 37.3 8.5 42 8.5C49.7 8.5 56 14.5 56 22.5C56 40.8 32 56 32 56Z'/%3E%3C/svg%3E"
+        />
+
+        <link rel="stylesheet" href="style.css" />
+    </head>
+    <body class="is-locked">
+        <div class="winter-bg" aria-hidden="true">
+            <div class="aurora aurora-1"></div>
+            <div class="aurora aurora-2"></div>
+            <div class="bokeh bokeh-1"></div>
+            <div class="bokeh bokeh-2"></div>
+            <div class="bokeh bokeh-3"></div>
+            <div class="bokeh bokeh-4"></div>
+            <div class="mountains">
+                <div class="mountain mountain-back"></div>
+                <div class="mountain mountain-front"></div>
+            </div>
+        </div>
+
+        <!-- 흰 눈이 내리는 캔버스 -->
+        <canvas id="snow-canvas" aria-hidden="true"></canvas>
+
+        <!-- 1. 입장 전 비밀번호(퀴즈) 화면 -->
+        <div
+            id="gate-overlay"
+            class="gate-overlay"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="gate-title"
+        >
+            <div class="gate-card">
+                <h1 id="gate-title" class="gate-title">아무나 들어올 수 없습니다</h1>
+                <p class="gate-question">Q. 우리가 한강에서 먹었던 저녁은?</p>
+
+                <form id="gate-form" class="gate-form" autocomplete="off">
+                    <input
+                        id="gate-input"
+                        class="gate-input"
+                        type="text"
+                        placeholder="정답 입력"
+                        aria-label="퀴즈 정답 입력"
+                    />
+                    <button type="submit" class="gate-btn">입장하기</button>
+                </form>
+                <p id="gate-error" class="gate-error" aria-live="polite"></p>
+            </div>
+        </div>
+
+        <!-- 2. 메인 콘텐츠 -->
+        <main id="main-content" class="app-shell">
+            <!-- 오프닝 & 디데이 카운터 -->
+            <section class="hero reveal-block">
+                <h1 class="hero-title">
+                    사랑하는 <span class="accent-text">현져미🐰</span>와<br />
+                    함께하는 겨울
+                </h1>
+                <p class="hero-sub">작게나마 준비해봤어..🫣</p>
+
+                <div class="counter-card glass">
+                    <div class="counter-label">우리가 만난 지</div>
+                    <div class="counter-days"><span id="count-days">--</span><small>일</small></div>
+                    <div id="dday-100-badge" class="dday-pill">100일까지 D-6</div>
+
+                    <div class="counter-grid">
+                        <div class="time-box">
+                            <span id="count-hours">00</span>
+                            <label>시간</label>
+                        </div>
+                        <div class="time-box">
+                            <span id="count-minutes">00</span>
+                            <label>분</label>
+                        </div>
+                        <div class="time-box">
+                            <span id="count-seconds">00</span>
+                            <label>초</label>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="timeline-section">
+                <div class="section-header reveal-block">
+                    <h2 class="section-title">100일이 되기까지</h2>
+                    <p class="section-hint">사진을 누르면 크게 볼 수 있어</p>
+                </div>
+
+                <div class="timeline-list">
+                    <!-- 카드 1: 10.27 타코야끼 카페 -->
+                    <article class="memory-card glass reveal-block">
+                        <div class="memory-meta">
+                            <span class="date-chip">D+36</span>
+                            <h3 class="memory-title">연남동 타코야끼 카페</h3>
+                        </div>
+                        <div class="v-gallery">
+                            <button
+                                type="button"
+                                class="photo-card left"
+                                data-caption="보다보니 은근 귀여웠던 주황이 키링"
+                            >
+                                <img src="images/1027_1.jpg" alt="10.27 타코야끼 카페 사진 1" />
+                            </button>
+                            <button
+                                type="button"
+                                class="photo-card right"
+                                data-caption="우리 늙어서는 타코야끼 버스 하자🐙"
+                            >
+                                <img src="images/1027_2.jpg" alt="10.27 타코야끼 카페 사진 2" />
+                            </button>
+                        </div>
+                        <p class="memory-desc">누나 타코야끼 굽는 데 재능 있더라</p>
+                    </article>
+
+                    <!-- 카드 2: 11.7 서순라길 -->
+                    <article class="memory-card glass reveal-block">
+                        <div class="memory-meta">
+                            <span class="date-chip">D+47</span>
+                            <h3 class="memory-title">서순라길</h3>
+                        </div>
+                        <div class="v-gallery">
+                            <button
+                                type="button"
+                                class="photo-card left"
+                                data-caption="어떻게 이렇게 반짝반짝 웃을 수 있어?"
+                            >
+                                <img src="images/1107_1.jpg" alt="11.7 서순라길 사진 1" />
+                            </button>
+                            <button
+                                type="button"
+                                class="photo-card right"
+                                data-caption="생각보다 더 느좋이였던 소품샵"
+                            >
+                                <img src="images/1107_2.jpg" alt="11.7 서순라길 사진 2" />
+                            </button>
+                        </div>
+                        <p class="memory-desc">최현정의 사진작가로 데뷔한 날📷</p>
+                    </article>
+
+                    <!-- 카드 3: 11.11 빼빼로데이 -->
+                    <article class="memory-card glass reveal-block">
+                        <div class="memory-meta">
+                            <span class="date-chip">D+51</span>
+                            <h3 class="memory-title">빼빼로데이</h3>
+                        </div>
+                        <div class="v-gallery">
+                            <button
+                                type="button"
+                                class="photo-card left"
+                                data-caption="음식 사진에 몰두한 현져미"
+                            >
+                                <img src="images/1111_1.jpg" alt="11.11 빼빼로데이 사진 1" />
+                            </button>
+                            <button
+                                type="button"
+                                class="photo-card right"
+                                data-caption="이 빼빼로는 할아버지가 되어서도 잊지 못할 거야"
+                            >
+                                <img src="images/1111_2.jpg" alt="11.11 빼빼로데이 사진 2" />
+                            </button>
+                        </div>
+                        <p class="memory-desc">누나가 보여준 네일이 아직도 기억나.</p>
+                    </article>
+
+                    <!-- 카드 4: 12.22 서울광장 스케이트 -->
+                    <article class="memory-card glass reveal-block">
+                        <div class="memory-meta">
+                            <span class="date-chip">D+92</span>
+                            <h3 class="memory-title">서울광장 스케이트</h3>
+                        </div>
+                        <div class="v-gallery">
+                            <button
+                                type="button"
+                                class="photo-card left"
+                                data-caption="스케이트도 하루만에 배우고 못하는게 없어"
+                            >
+                                <img src="images/1222_1.jpg" alt="12.22 서울광장 스케이트 사진 1" />
+                            </button>
+                            <button
+                                type="button"
+                                class="photo-card right"
+                                data-caption="큰 건물을 사랑하는 현져미🏢"
+                            >
+                                <img src="images/1222_2.jpg" alt="12.22 서울광장 스케이트 사진 2" />
+                            </button>
+                        </div>
+                        <p class="memory-desc">해맑게 웃는 모습이 정말 예쁜 것 같아</p>
+                    </article>
+                </div>
+            </section>
+
+            <!-- 입체 러브레터 봉투 -->
+            <section class="letter-section reveal-block">
+                <div class="section-header">
+                    <h2 class="section-title">작은 편지를 준비했어💌</h2>
+                    <p class="section-hint">눌러서 봉투를 열어봐</p>
+                </div>
+
+                <div
+                    id="envelope"
+                    class="envelope-stage"
+                    role="button"
+                    tabindex="0"
+                    aria-expanded="false"
+                >
+                    <div class="envelope-back"></div>
+
+                    <div class="letter-paper">
+                        <div class="letter-inner">
+                            <p class="letter-greeting">사랑하는 현정누나에게,</p>
+                            <p class="letter-body">
+                                아직도 나는 누나랑 이렇게 사귀고 있다는 게 실감이 안나.
+                                <br /><br />
+                                매일매일이 너무나 행복해서 꿈만 같아. 누나도 나와 같은 마음이기를
+                                바라. 편지에 적은 내용처럼, 나도 앞으로 누나가 더욱 행복한 일만
+                                가득하도록 노력할게. 힘든 일이 생기면 언제든 내게 기대. 나는 항상
+                                현져미 편이야.
+                                <br /><br />
+                                100일 축하해🥰 우리 내년에도 맛있는 음식도 많이 먹고, 재미있는 것도
+                                잔뜩 하면서 보내자. 나의 여자친구가 되어줘서 고마워💖
+                            </p>
+                            <p class="letter-sign">2026년의 마지막을 함께 보내며</p>
+                        </div>
+                    </div>
+
+                    <div class="envelope-front"></div>
+                    <div class="envelope-flap"></div>
+                    <div class="wax-seal"><span>♥</span></div>
+                </div>
+            </section>
+
+            <!-- 피날레 버튼 -->
+            <section class="finale reveal-block">
+                <button id="celebrate-btn" class="celebrate-btn" type="button">
+                    2027년에도 행복한 일들만 가득하길🤍
+                </button>
+            </section>
+        </main>
+
+        <!-- 사진 확대 라이트박스 모달 -->
+        <div
+            id="lightbox"
+            class="lightbox hidden"
+            role="dialog"
+            aria-modal="true"
+            aria-label="사진 크게 보기"
+        >
+            <button id="lightbox-close" class="lightbox-close" type="button" aria-label="닫기">
+                ×
+            </button>
+            <div id="lightbox-content" class="lightbox-content"></div>
+            <p id="lightbox-caption" class="lightbox-caption"></p>
+        </div>
+
+        <!-- 축하 눈/하트 효과 캔버스 -->
+        <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+
+        <script>
+            (function () {
+                // 1. 입장 전 퀴즈 잠금 ('파스타' 포함 시 정답)
+                const gateOverlay = document.getElementById("gate-overlay");
+                const gateForm = document.getElementById("gate-form");
+                const gateInput = document.getElementById("gate-input");
+                const gateError = document.getElementById("gate-error");
+
+                gateForm.addEventListener("submit", (e) => {
+                    e.preventDefault();
+                    const answer = gateInput.value.replace(/\s+/g, "");
+                    if (answer.includes("파스타")) {
+                        gateError.textContent = "";
+                        gateOverlay.classList.add("is-hidden");
+                        document.body.classList.remove("is-locked");
+                        observeBlocks();
+                    } else {
+                        gateError.textContent = "오답이야😒";
+                        gateInput.classList.remove("shake");
+                        void gateInput.offsetWidth;
+                        gateInput.classList.add("shake");
+                    }
+                });
+
+                // 2. 디데이 카운터 (시작일: 2026-09-22)
+                const START_DATE = new Date("2026-09-22T00:00:00");
+                const daysEl = document.getElementById("count-days");
+                const hoursEl = document.getElementById("count-hours");
+                const minutesEl = document.getElementById("count-minutes");
+                const secondsEl = document.getElementById("count-seconds");
+                const dday100El = document.getElementById("dday-100-badge");
+
+                function updateCounter() {
+                    const now = new Date();
+                    let diff = now.getTime() - START_DATE.getTime();
+                    if (diff < 0) diff = 0;
+
+                    const days = Math.floor(diff / (1000 * 60 * 60 * 24)) + 1;
+                    const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+                    const minutes = Math.floor((diff / (1000 * 60)) % 60);
+                    const seconds = Math.floor((diff / 1000) % 60);
+
+                    daysEl.textContent = String(days);
+                    hoursEl.textContent = String(hours).padStart(2, "0");
+                    minutesEl.textContent = String(minutes).padStart(2, "0");
+                    secondsEl.textContent = String(seconds).padStart(2, "0");
+
+                    const remain = 100 - days;
+                    if (remain > 0) {
+                        dday100El.textContent = `100일까지 D-${remain}`;
+                    } else if (remain === 0) {
+                        dday100El.textContent = "오늘이 바로 100일 ♥";
+                    } else {
+                        dday100El.textContent = `100일 +${Math.abs(remain)}일째`;
+                    }
+                }
+
+                updateCounter();
+                setInterval(updateCounter, 1000);
+
+                // 3. 스크롤 시 블럭별 순차 등장 애니메이션
+                function observeBlocks() {
+                    const blocks = document.querySelectorAll(".reveal-block");
+                    if (!("IntersectionObserver" in window)) {
+                        blocks.forEach((b) => b.classList.add("is-visible"));
+                        return;
+                    }
+
+                    const observer = new IntersectionObserver(
+                        (entries) => {
+                            entries.forEach((entry) => {
+                                if (entry.isIntersecting) {
+                                    entry.target.classList.add("is-visible");
+                                    observer.unobserve(entry.target);
+                                }
+                            });
+                        },
+                        { threshold: 0.14, rootMargin: "0px 0px -24px 0px" },
+                    );
+
+                    blocks.forEach((block) => observer.observe(block));
+                }
+
+                // 4. V자 사진 카드 클릭 시 확대(라이트박스)
+                const lightbox = document.getElementById("lightbox");
+                const lightboxContent = document.getElementById("lightbox-content");
+                const lightboxCaption = document.getElementById("lightbox-caption");
+                const lightboxClose = document.getElementById("lightbox-close");
+
+                document.querySelectorAll(".photo-card").forEach((card) => {
+                    card.addEventListener("click", () => {
+                        const img = card.querySelector("img");
+                        const placeholder = card.querySelector(".photo-placeholder");
+                        lightboxContent.innerHTML = "";
+
+                        if (img) {
+                            const clone = img.cloneNode(true);
+                            lightboxContent.appendChild(clone);
+                        } else if (placeholder) {
+                            const clone = placeholder.cloneNode(true);
+                            clone.classList.add("is-large");
+                            lightboxContent.appendChild(clone);
+                        }
+
+                        lightboxCaption.textContent = card.dataset.caption || "";
+                        lightbox.classList.remove("hidden");
+                    });
+                });
+
+                function closeLightbox() {
+                    lightbox.classList.add("hidden");
+                }
+
+                lightboxClose.addEventListener("click", closeLightbox);
+                lightbox.addEventListener("click", (e) => {
+                    if (e.target === lightbox) closeLightbox();
+                });
+
+                // 5. 입체 편지 봉투 열기/닫기
+                const envelope = document.getElementById("envelope");
+                function toggleEnvelope() {
+                    const opened = envelope.classList.toggle("is-open");
+                    envelope.setAttribute("aria-expanded", String(opened));
+                }
+                envelope.addEventListener("click", toggleEnvelope);
+                envelope.addEventListener("keydown", (e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                        e.preventDefault();
+                        toggleEnvelope();
+                    }
+                });
+
+                // 6. 흰 눈 내리는 배경 캔버스 + 피날레 하트/눈꽃 폭발
+                const snowCanvas = document.getElementById("snow-canvas");
+                const sCtx = snowCanvas.getContext("2d");
+                const confettiCanvas = document.getElementById("confetti-canvas");
+                const cCtx = confettiCanvas.getContext("2d");
+
+                function resizeCanvases() {
+                    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+                    [
+                        [snowCanvas, sCtx],
+                        [confettiCanvas, cCtx],
+                    ].forEach(([canvas, ctx]) => {
+                        canvas.width = window.innerWidth * dpr;
+                        canvas.height = window.innerHeight * dpr;
+                        canvas.style.width = window.innerWidth + "px";
+                        canvas.style.height = window.innerHeight + "px";
+                        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+                    });
+                }
+
+                resizeCanvases();
+                window.addEventListener("resize", resizeCanvases);
+
+                function createFlake() {
+                    return {
+                        x: Math.random() * window.innerWidth,
+                        y: Math.random() * -window.innerHeight,
+                        r: 1.5 + Math.random() * 2.8,
+                        speedY: 0.45 + Math.random() * 0.85,
+                        drift: (Math.random() - 0.5) * 0.4,
+                        phase: Math.random() * Math.PI * 2,
+                        alpha: 0.5 + Math.random() * 0.45,
+                    };
+                }
+
+                const flakes = Array.from({ length: 34 }, () => {
+                    const f = createFlake();
+                    f.y = Math.random() * window.innerHeight;
+                    return f;
+                });
+
+                function drawSnow() {
+                    sCtx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+                    flakes.forEach((f) => {
+                        f.y += f.speedY;
+                        f.phase += 0.015;
+                        f.x += f.drift + Math.sin(f.phase) * 0.28;
+
+                        if (f.y > window.innerHeight + 10) {
+                            Object.assign(f, createFlake(), { y: -8 });
+                        }
+
+                        sCtx.save();
+                        sCtx.globalAlpha = f.alpha;
+                        sCtx.fillStyle = "#ffffff";
+                        sCtx.beginPath();
+                        sCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+                        sCtx.fill();
+                        sCtx.restore();
+                    });
+                    requestAnimationFrame(drawSnow);
+                }
+                requestAnimationFrame(drawSnow);
+
+                let particles = [];
+                let confettiActive = false;
+
+                function burstCelebration() {
+                    const cx = window.innerWidth / 2;
+                    const cy = window.innerHeight * 0.72;
+                    const colors = ["#f2a2ba", "#f8cad8", "#ffffff", "#e483a3", "#fde2ea"];
+
+                    for (let i = 0; i < 42; i++) {
+                        const angle = Math.random() * Math.PI * 2;
+                        const speed = 2.8 + Math.random() * 5.6;
+                        particles.push({
+                            x: cx,
+                            y: cy,
+                            vx: Math.cos(angle) * speed,
+                            vy: Math.sin(angle) * speed - 4,
+                            size: 5 + Math.random() * 5,
+                            color: colors[Math.floor(Math.random() * colors.length)],
+                            life: 1,
+                            isHeart: i % 2 === 0,
+                        });
+                    }
+
+                    if (!confettiActive) {
+                        confettiActive = true;
+                        animateConfetti();
+                    }
+                }
+
+                function animateConfetti() {
+                    cCtx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+                    particles = particles.filter((p) => p.life > 0.02);
+
+                    particles.forEach((p) => {
+                        p.x += p.vx;
+                        p.y += p.vy;
+                        p.vy += 0.14;
+                        p.life -= 0.014;
+
+                        cCtx.save();
+                        cCtx.translate(p.x, p.y);
+                        cCtx.globalAlpha = p.life;
+                        cCtx.fillStyle = p.color;
+
+                        if (p.isHeart) {
+                            const s = p.size;
+                            cCtx.beginPath();
+                            cCtx.moveTo(0, s * 0.3);
+                            cCtx.bezierCurveTo(-s, -s * 0.5, -s * 0.5, -s * 1.1, 0, -s * 0.3);
+                            cCtx.bezierCurveTo(s * 0.5, -s * 1.1, s, -s * 0.5, 0, s * 0.3);
+                            cCtx.fill();
+                        } else {
+                            cCtx.beginPath();
+                            cCtx.arc(0, 0, p.size * 0.45, 0, Math.PI * 2);
+                            cCtx.fill();
+                        }
+                        cCtx.restore();
+                    });
+
+                    if (particles.length > 0) {
+                        requestAnimationFrame(animateConfetti);
+                    } else {
+                        confettiActive = false;
+                        cCtx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+                    }
+                }
+
+                document
+                    .getElementById("celebrate-btn")
+                    .addEventListener("click", burstCelebration);
+            })();
+        </script>
+    </body>
+</html>
