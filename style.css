@@ -1,38 +1,15 @@
 @font-face {
-    font-family: "SeoulAlrim";
-    src: url("fonts/SeoulAlrimTTF-Medium.ttf") format("truetype");
-    font-weight: 500;
-    font-style: normal;
-    font-display: swap;
-}
-
-@font-face {
-    font-family: "SeoulAlrim";
-    src: url("fonts/SeoulAlrimTTF-Bold.ttf") format("truetype");
-    font-weight: 700;
-    font-style: normal;
-    font-display: swap;
-}
-
-@font-face {
-    font-family: "SeoulAlrim";
-    src: url("fonts/SeoulAlrimTTF-ExtraBold.ttf") format("truetype");
-    font-weight: 800;
-    font-style: normal;
-    font-display: swap;
-}
-
-@font-face {
-    font-family: "SeoulAlrim";
-    src: url("fonts/SeoulAlrimTTF-Heavy.ttf") format("truetype");
-    font-weight: 900;
+    font-family: "NoonnuBasicGothic";
+    src: url("https://cdn.jsdelivr.net/gh/projectnoonnu/noon-2410@1.0/NoonnuBasicGothicRegular.woff2")
+        format("woff2");
+    font-weight: 400;
     font-style: normal;
     font-display: swap;
 }
 
 :root {
-    --font-title: "SeoulAlrim", serif;
-    --font-body: "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif;
+    --font-title: "NoonnuBasicGothic", sans-serif;
+    --font-body: "NoonnuBasicGothic", sans-serif;
 
     /* 겨울 화이트 + 은은한 블루/핑크 포인트 */
     --pink-accent: #e082a0;
@@ -50,7 +27,7 @@
     margin: 0;
     padding: 0;
     -webkit-tap-highlight-color: transparent;
-    font-family: "SeoulAlrim";
+    font-family: "NoonnuBasicGothic", sans-serif;
 }
 
 html,
